@@ -18,13 +18,13 @@ function listFiles(directory, extensions) {
       if (entry.isDirectory()) return listFiles(fullPath, extensions);
       return extensions.has(path.extname(entry.name).toLowerCase()) ? [fullPath] : [];
     })
-    .map(publicUrl)
+    .map((fullPath) => publicUrl(fullPath))
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 }
 
-function publicUrl(fullPath) {
+function publicUrl(fullPath, baseDirectory = webRoot) {
   const encodedPath = path
-    .relative(webRoot, fullPath)
+    .relative(baseDirectory, fullPath)
     .split(path.sep)
     .map((segment) => encodeURI(segment).replace(/#/g, "%23").replace(/\?/g, "%3F"))
     .join("/");
@@ -74,6 +74,26 @@ function listVideos(directory) {
         height: Number.isFinite(height) && height > 0 ? height : null,
       };
     });
+}
+
+function listReels() {
+  const reelDirectory = path.join(publicRoot, "videos", "Reel");
+  if (!existsSync(reelDirectory)) return [];
+
+  return readdirSync(reelDirectory, { withFileTypes: true })
+    .filter(
+      (entry) =>
+        entry.isFile() &&
+        videoExtensions.has(path.extname(entry.name).toLowerCase())
+    )
+    .map((entry) => ({
+      src: publicUrl(path.join(reelDirectory, entry.name), publicRoot),
+      poster: null,
+      width: null,
+      height: null,
+      preload: "metadata",
+    }))
+    .sort((a, b) => a.src.localeCompare(b.src, undefined, { numeric: true }));
 }
 
 function listVideoFiles(directory) {
@@ -136,12 +156,15 @@ const manifest = {
     basic: listGroups(path.join(photographyRoot, "basic"), imageExtensions),
     creative: listGroups(path.join(photographyRoot, "Creativity"), imageExtensions),
   },
-  videos: Object.fromEntries(
-    videoDirectories.map((directory) => [
-      directory,
-      listVideos(path.join(videoRoot, directory)),
-    ])
-  ),
+  videos: {
+    ...Object.fromEntries(
+      videoDirectories.map((directory) => [
+        directory,
+        listVideos(path.join(videoRoot, directory)),
+      ])
+    ),
+    reels: listReels(),
+  },
   resume: resumeFiles[0] ?? null,
 };
 

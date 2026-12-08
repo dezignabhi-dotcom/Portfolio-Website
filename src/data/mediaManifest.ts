@@ -384,7 +384,37 @@ export const mediaManifest = {
         "height": 720
       }
     ],
-    "full-videos": []
+    "full-videos": [],
+    "reels": [
+      {
+        "src": "/videos/Reel/CHARACTER%20BOWL.mp4",
+        "poster": null,
+        "width": null,
+        "height": null,
+        "preload": "metadata"
+      },
+      {
+        "src": "/videos/Reel/Dungeon.mp4",
+        "poster": null,
+        "width": null,
+        "height": null,
+        "preload": "metadata"
+      },
+      {
+        "src": "/videos/Reel/HUKSHA%20FLAVOUR%20SET%20IN%20BOWL.mp4",
+        "poster": null,
+        "width": null,
+        "height": null,
+        "preload": "metadata"
+      },
+      {
+        "src": "/videos/Reel/HUKSHA%20FLAVOUR.mp4",
+        "poster": null,
+        "width": null,
+        "height": null,
+        "preload": "metadata"
+      }
+    ]
   },
   "resume": "/documents/Canva.pdf"
 } as const;

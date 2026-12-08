@@ -5,12 +5,13 @@ type VideoAsset = {
   readonly poster: string | null;
   readonly width: number | null;
   readonly height: number | null;
+  readonly preload?: "none" | "metadata";
 };
 type VideoItem = {
   id: string;
   title: string;
   category: string;
-  description: string;
+  description?: string;
   assets: readonly VideoAsset[];
 };
 
@@ -116,6 +117,64 @@ const videoItems: VideoItem[] = [
   ),
 ];
 
+const reelItems: VideoItem[] = mediaManifest.videos.reels.map((asset) => {
+  const filename = decodeURIComponent(asset.src.split("/").pop() ?? asset.src);
+
+  return {
+    id: asset.src,
+    title: filename.replace(/\.[^.]+$/, ""),
+    category: "Reel",
+    assets: [asset],
+  };
+});
+
+const VideoCardGrid = ({
+  items,
+  className = "video-grid",
+}: {
+  items: VideoItem[];
+  className?: string;
+}) => (
+  <div className={className}>
+    {items.map((item) => (
+      <article className="video-card" key={item.id}>
+        <div className="video-card-heading">
+          <span>{item.category}</span>
+          <span>
+            {item.category === "Reel" ? "Reel preview" : "Project preview"}
+          </span>
+        </div>
+        {item.assets.map((asset, index) => (
+          <div
+            className="video-player-wrap"
+            key={asset.src}
+            style={
+              asset.width && asset.height
+                ? { aspectRatio: `${asset.width} / ${asset.height}` }
+                : undefined
+            }
+          >
+            <video
+              src={asset.src}
+              poster={asset.poster ?? undefined}
+              width={asset.width ?? undefined}
+              height={asset.height ?? undefined}
+              controls
+              preload={asset.preload ?? "none"}
+              playsInline
+              aria-label={`${item.title}${item.assets.length > 1 ? `, version ${index + 1}` : ""}`}
+            />
+          </div>
+        ))}
+        <div className="video-card-copy">
+          <h3>{item.title}</h3>
+          {item.description && <p>{item.description}</p>}
+        </div>
+      </article>
+    ))}
+  </div>
+);
+
 const VideoEditing = () => {
   const unavailableFolders = [
     { name: "meme", count: mediaManifest.videos.meme.length },
@@ -136,41 +195,29 @@ const VideoEditing = () => {
           Explore the supplied projects with native playback controls.
         </p>
       </div>
-      <div className="video-grid">
-        {videoItems.map((item) => (
-          <article className="video-card" key={item.id}>
-            <div className="video-card-heading">
-              <span>{item.category}</span>
-              <span>Project preview</span>
-            </div>
-            {item.assets.map((asset, index) => (
-              <div
-                className="video-player-wrap"
-                key={asset.src}
-                style={
-                  asset.width && asset.height
-                    ? { aspectRatio: `${asset.width} / ${asset.height}` }
-                    : undefined
-                }
-              >
-                <video
-                  src={asset.src}
-                  poster={asset.poster ?? undefined}
-                  width={asset.width ?? undefined}
-                  height={asset.height ?? undefined}
-                  controls
-                  preload="none"
-                  playsInline
-                  aria-label={`${item.title}${item.assets.length > 1 ? `, version ${index + 1}` : ""}`}
-                />
-              </div>
-            ))}
-            <div className="video-card-copy">
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
-            </div>
-          </article>
-        ))}
+      <div className="video-subsection">
+        <div className="video-subsection-heading">
+          <div>
+            <span className="video-subsection-label">01 / Projects</span>
+            <h3>Videos</h3>
+          </div>
+          <span className="video-subsection-count">
+            {videoItems.length} projects
+          </span>
+        </div>
+        <VideoCardGrid items={videoItems} />
+      </div>
+      <div className="video-subsection video-reels-subsection">
+        <div className="video-subsection-heading">
+          <div>
+            <span className="video-subsection-label">02 / Short-form</span>
+            <h3>Reels</h3>
+          </div>
+          <span className="video-subsection-count">
+            {reelItems.length} reels
+          </span>
+        </div>
+        <VideoCardGrid items={reelItems} className="video-grid reel-grid" />
       </div>
       {unavailableFolders.length > 0 && (
         <p className="video-archive-note">
