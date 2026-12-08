@@ -3,7 +3,6 @@ import {
   FaDownload,
   FaEnvelope,
   FaInstagram,
-  FaLinkedinIn,
 } from "react-icons/fa6";
 import { SiBehance } from "react-icons/si";
 import { mediaManifest } from "../data/mediaManifest";
@@ -18,12 +17,6 @@ const socialLinks = [
     name: "Instagram",
     href: "https://www.instagram.com/dezign.abhi/",
     icon: <FaInstagram aria-hidden="true" />,
-    external: true,
-  },
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/in/abhishek-gusaiwal-b56707373/",
-    icon: <FaLinkedinIn aria-hidden="true" />,
     external: true,
   },
   {

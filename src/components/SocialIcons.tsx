@@ -1,7 +1,6 @@
 import {
   FaBehance,
   FaInstagram,
-  FaLinkedinIn,
 } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
@@ -10,11 +9,6 @@ import HoverLinks from "./HoverLinks";
 import { mediaManifest } from "../data/mediaManifest";
 
 const socialLinks = [
-  {
-    name: "LinkedIn",
-    href: "https://www.linkedin.com/in/abhishek-gusaiwal-b56707373/",
-    icon: <FaLinkedinIn aria-hidden="true" />,
-  },
   {
     name: "Instagram",
     href: "https://www.instagram.com/dezign.abhi/",
