@@ -22,11 +22,7 @@ const MainContainer = () => {
   useEffect(() => {
     try {
       const canvas = document.createElement("canvas");
-      setSupportsWebGL(
-        Boolean(
-          canvas.getContext("webgl") || canvas.getContext("experimental-webgl")
-        )
-      );
+      setSupportsWebGL(Boolean(canvas.getContext("webgl2")));
     } catch {
       setSupportsWebGL(false);
     }

@@ -5,6 +5,7 @@ type GraphicCategory =
   | "all"
   | "branding"
   | "moviePoster"
+  | "youtubeThumbnail"
   | "socialMedia"
   | "poster"
   | "illustrator";
@@ -13,6 +14,7 @@ const categories: { key: GraphicCategory; label: string }[] = [
   { key: "all", label: "ALL" },
   { key: "branding", label: "Branding" },
   { key: "moviePoster", label: "Movie Poster" },
+  { key: "youtubeThumbnail", label: "YouTube Thumbnail" },
   { key: "socialMedia", label: "Social Media" },
   { key: "poster", label: "Poster" },
   { key: "illustrator", label: "Illustrator" },
@@ -39,6 +41,8 @@ const GraphicGallery = () => {
         ]
       : activeCategory === "moviePoster"
         ? mediaManifest.graphics.moviePosters
+        : activeCategory === "youtubeThumbnail"
+          ? mediaManifest.graphics.thumbnails
         : activeCategory === "socialMedia"
           ? mediaManifest.graphics.socialMedia
           : activeCategory === "poster"

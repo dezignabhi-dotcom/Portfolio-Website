@@ -64,7 +64,7 @@ const Photography = () => {
               <i aria-hidden="true">+</i>
             </summary>
             <div className="album-images photo-album-images">
-              {collection.images.map((image) => (
+              {collection.images.slice(1).map((image) => (
                 <a
                   href={image}
                   target="_blank"

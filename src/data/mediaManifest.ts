@@ -110,12 +110,9 @@ export const mediaManifest = {
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730133299670823_38810297654.webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730133761029725_38810297654.webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134096591585_38810297654.webp",
-          "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134096591585_38810297654%20(1).webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134356636075_38810297654.webp",
-          "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134356636075_38810297654%20(1).webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134532789820_38810297654.webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134549532886_38810297654.webp",
-          "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730134549532886_38810297654%20(1).webp",
           "/images/creatives_and_graphic/creative-projects/ms%20glass/hookahwholesale.in_1783157197_3933730135145162470_38810297654.webp"
         ]
       },
@@ -263,12 +260,9 @@ export const mediaManifest = {
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730133299670823_38810297654.webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730133761029725_38810297654.webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134096591585_38810297654.webp",
-          "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134096591585_38810297654%20(1).webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134356636075_38810297654.webp",
-          "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134356636075_38810297654%20(1).webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134532789820_38810297654.webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134549532886_38810297654.webp",
-          "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730134549532886_38810297654%20(1).webp",
           "/images/photography/Creativity/ms%20glassmkdir/hookahwholesale.in_1783157197_3933730135145162470_38810297654.webp"
         ]
       },

@@ -1,4 +1,5 @@
-import { readdirSync, existsSync, writeFileSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -128,13 +129,26 @@ function listGroups(directory, extensions, excludedNames = new Set()) {
     .filter((group) => group.images.length > 0);
 }
 
+let duplicatesRemoved = 0;
+
 function dedupeGroups(groups) {
   const seen = new Set();
   return groups.map((group) => ({
     ...group,
     images: group.images.filter((image) => {
-      if (seen.has(image)) return false;
-      seen.add(image);
+      const filePath = path.join(
+        webRoot,
+        ...new URL(image, "http://localhost")
+          .pathname.split("/")
+          .filter(Boolean)
+          .map(decodeURIComponent)
+      );
+      const hash = createHash("sha256").update(readFileSync(filePath)).digest("hex");
+      if (seen.has(hash)) {
+        duplicatesRemoved += 1;
+        return false;
+      }
+      seen.add(hash);
       return true;
     }),
   })).filter((group) => group.images.length > 0);
@@ -208,4 +222,6 @@ const manifest = {
 const output = `export const mediaManifest = ${JSON.stringify(manifest, null, 2)} as const;\n`;
 const outputPath = path.join(root, "src", "data", "mediaManifest.ts");
 writeFileSync(outputPath, output);
-console.log(`Generated ${path.relative(root, outputPath)} from public media assets.`);
+console.log(
+  `Generated ${path.relative(root, outputPath)} from public media assets; removed ${duplicatesRemoved} duplicate photography/project references.`
+);

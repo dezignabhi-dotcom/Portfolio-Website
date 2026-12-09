@@ -1,10 +1,11 @@
 import * as THREE from "three";
-import { useRef, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { Canvas, useFrame, useLoader } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
 import {
   BallCollider,
+  CuboidCollider,
   Physics,
   RigidBody,
   CylinderCollider,
@@ -110,18 +111,23 @@ imageUrls.forEach((url, index) => applyLogoColor(url, baseMaterials[index]));
 
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
-const desktopSpheres = Array.from({ length: 30 }, () => ({
-  scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
-  materialIndex: Math.floor(Math.random() * imageUrls.length),
-  position: [
-    THREE.MathUtils.randFloatSpread(20),
-    THREE.MathUtils.randFloatSpread(20) - 25,
-    THREE.MathUtils.randFloatSpread(20) - 10,
-  ] as [number, number, number],
-}));
+const desktopSpheres = Array.from({ length: 30 }, (_, index) => {
+  const columns = 6;
+  const row = Math.floor(index / columns);
+  const column = index % columns;
+  return {
+    scale: [0.7, 1, 0.8, 1, 1][index % 5],
+    materialIndex: index % imageUrls.length,
+    position: [
+      (column - (columns - 1) / 2) * 2.2,
+      (row - 2) * 2.2,
+      ((index % 3) - 1) * 0.8,
+    ] as [number, number, number],
+  };
+});
 
-const mobileColumns = [-3.1, 0, 3.1];
-const mobileRows = [-4.5, -2.7, -0.9, 0.9, 2.7, 4.5];
+const mobileColumns = [-2, 0, 2];
+const mobileRows = [-3.4, -2.04, -0.68, 0.68, 2.04, 3.4];
 const mobileSpheres = mobileRows.flatMap((y, rowIndex) =>
   mobileColumns.map((x, columnIndex) => {
     const index = rowIndex * mobileColumns.length + columnIndex;
@@ -131,11 +137,25 @@ const mobileSpheres = mobileRows.flatMap((y, rowIndex) =>
       position: [
         x,
         y,
-        -1 + ((index % 4) - 1.5) * 0.9,
+        -1 + ((index % 4) - 1.5) * 0.65,
       ] as [number, number, number],
     };
   })
 );
+
+function MobileBounds() {
+  const wallThickness = 0.25;
+  return (
+    <RigidBody type="fixed" colliders={false} restitution={0.45} friction={0.2}>
+      <CuboidCollider position={[-4.2, 0, 0]} args={[wallThickness, 5.2, 3.5]} />
+      <CuboidCollider position={[4.2, 0, 0]} args={[wallThickness, 5.2, 3.5]} />
+      <CuboidCollider position={[0, -5.2, 0]} args={[4.2, wallThickness, 3.5]} />
+      <CuboidCollider position={[0, 5.2, 0]} args={[4.2, wallThickness, 3.5]} />
+      <CuboidCollider position={[0, 0, -3.5]} args={[4.2, 5.2, wallThickness]} />
+      <CuboidCollider position={[0, 0, 3.5]} args={[4.2, 5.2, wallThickness]} />
+    </RigidBody>
+  );
+}
 
 type SphereProps = {
   vec?: THREE.Vector3;
@@ -165,13 +185,31 @@ function SphereGeo({
     cameraQuaternion: new THREE.Quaternion(),
   });
   const logoTexture = useLoader(THREE.TextureLoader, logoUrl);
-  logoTexture.colorSpace = THREE.SRGBColorSpace;
-  logoTexture.anisotropy = 8;
-  logoTexture.magFilter = THREE.LinearFilter;
-  logoTexture.minFilter = THREE.LinearMipmapLinearFilter;
-  logoTexture.generateMipmaps = true;
-  logoTexture.needsUpdate = true;
-  const aspect = logoTexture.image.width / logoTexture.image.height;
+  const displayTexture = useMemo(() => {
+    if (!logoUrl.includes("camera_1198753")) return logoTexture;
+
+    const image = logoTexture.image as HTMLImageElement;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return logoTexture;
+
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      if (pixels.data[i + 3] === 0) continue;
+      pixels.data[i] = Math.min(255, pixels.data[i] * 2.4);
+      pixels.data[i + 1] = Math.min(255, pixels.data[i + 1] * 2.4);
+      pixels.data[i + 2] = Math.min(255, pixels.data[i + 2] * 2.4);
+    }
+    context.putImageData(pixels, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    return texture;
+  }, [logoTexture, logoUrl]);
+  const aspect = displayTexture.image.width / displayTexture.image.height;
   const logoSize = scale * 0.72;
   const logoScale: [number, number, number] =
     aspect >= 1
@@ -206,36 +244,56 @@ function SphereGeo({
     if (!isActive) return;
     delta = Math.min(0.1, delta);
     if (isCompact) {
-      api.current?.applyTorqueImpulse(
-        {
-          x: delta * scale * 0.08,
-          y: delta * scale * 0.12,
-          z: delta * scale * 0.06,
-        },
-        true
-      );
+      const currentPosition = body.translation();
+      const radius = Math.hypot(currentPosition.x, currentPosition.y);
+      const push = new THREE.Vector3();
+      if (radius > 0.1) {
+        push
+          .set(currentPosition.x, currentPosition.y, 0)
+          .normalize()
+          .multiplyScalar(2.6 - radius);
+        push.add(
+          new THREE.Vector3(-currentPosition.y, currentPosition.x, 0)
+            .normalize()
+            .multiplyScalar(0.2)
+        );
+      } else {
+        push.set(material.color.r > 0.5 ? 1 : -1, 0, 0);
+      }
+      push.z = -currentPosition.z * 0.5;
+      push.multiplyScalar(delta * 1.2);
+      api.current?.applyImpulse(push, true);
       return;
     }
-    const motionScale = isCompact ? 0.28 : 1;
-    const impulse = vec
-      .copy(body.translation())
-      .normalize()
-      .multiply(
-        new THREE.Vector3(
-          -50 * delta * scale * motionScale,
-          -150 * delta * scale * motionScale,
-          -50 * delta * scale * motionScale
-        )
+    const currentPosition = body.translation();
+    const radius = Math.hypot(currentPosition.x, currentPosition.y);
+    const targetRadius = 4.5;
+    const impulse = vec.set(0, 0, 0);
+    if (radius > 0.1) {
+      impulse
+        .set(currentPosition.x, currentPosition.y, 0)
+        .normalize()
+        .multiplyScalar(targetRadius - radius);
+      impulse.add(
+        new THREE.Vector3(-currentPosition.y, currentPosition.x, 0)
+          .normalize()
+          .multiplyScalar(0.2)
       );
-
+    } else {
+      impulse.set(material.color.r > 0.5 ? 1 : -1, 0, 0);
+    }
+    impulse.z = -currentPosition.z * 0.35;
+    impulse.multiplyScalar(delta * 0.8);
     api.current?.applyImpulse(impulse, true);
   });
 
   return (
     <RigidBody
-      linearDamping={0.75}
-      angularDamping={0.15}
-      friction={0.2}
+      linearDamping={isCompact ? 0.35 : 0.75}
+      angularDamping={isCompact ? 0.25 : 0.15}
+      friction={0.35}
+      restitution={0.35}
+      canSleep={false}
       position={position}
       ref={api}
       colliders={false}
@@ -257,7 +315,7 @@ function SphereGeo({
       <mesh ref={logoRef} renderOrder={1}>
         <planeGeometry args={[logoScale[0], logoScale[1]]} />
         <meshBasicMaterial
-          map={logoTexture}
+          map={displayTexture}
           transparent
           alphaTest={0.02}
           depthWrite={false}
@@ -356,8 +414,13 @@ const TechStack = () => {
           shadow-mapSize={[512, 512]}
         />
         <directionalLight position={[0, 5, -4]} intensity={2} />
-        <Physics gravity={[0, 0, 0]}>
+        <Physics
+          gravity={[0, 0, 0]}
+          timeStep={1 / 60}
+          numSolverIterations={8}
+        >
           <Pointer isActive={isActive} />
+          {isCompact && <MobileBounds />}
           {sphereSet.map((props, i) => (
             <SphereGeo
               key={i}
@@ -374,9 +437,11 @@ const TechStack = () => {
           environmentIntensity={0.5}
           environmentRotation={[0, 4, 2]}
         />
-        <EffectComposer enableNormalPass={false}>
-          <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
-        </EffectComposer>
+        {!isCompact && (
+          <EffectComposer enableNormalPass={false}>
+            <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+          </EffectComposer>
+        )}
       </Canvas>
     </div>
   );
