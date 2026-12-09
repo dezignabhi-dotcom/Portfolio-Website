@@ -15,7 +15,6 @@ import "./styles/Portfolio.css";
 const TechStack = lazy(() => import("./TechStack"));
 
 const MainContainer = () => {
-  const [isDesktopView, setIsDesktopView] = useState(window.innerWidth > 1024);
   const [shouldLoadTechStack, setShouldLoadTechStack] = useState(false);
   const techStackRef = useRef<HTMLDivElement>(null);
   const [supportsWebGL, setSupportsWebGL] = useState(true);
@@ -34,14 +33,8 @@ const MainContainer = () => {
   }, []);
 
   useEffect(() => {
-    const handleResize = () => setIsDesktopView(window.innerWidth > 1024);
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
-
-  useEffect(() => {
     const section = techStackRef.current;
-    if (!isDesktopView || !supportsWebGL || shouldLoadTechStack || !section) return;
+    if (!supportsWebGL || shouldLoadTechStack || !section) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -55,7 +48,7 @@ const MainContainer = () => {
     observer.observe(section);
 
     return () => observer.disconnect();
-  }, [isDesktopView, shouldLoadTechStack, supportsWebGL]);
+  }, [shouldLoadTechStack, supportsWebGL]);
 
   return (
     <div className="portfolio">
@@ -71,7 +64,7 @@ const MainContainer = () => {
         <Work />
         <div className="techstack" ref={techStackRef}>
           <h2>My Techstack</h2>
-          {isDesktopView && supportsWebGL && shouldLoadTechStack ? (
+          {supportsWebGL && shouldLoadTechStack ? (
             <Suspense
               fallback={<div className="techstack-fallback">Loading tech stack...</div>}
             >

@@ -110,7 +110,7 @@ imageUrls.forEach((url, index) => applyLogoColor(url, baseMaterials[index]));
 
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
-const spheres = Array.from({ length: 30 }, () => ({
+const desktopSpheres = Array.from({ length: 30 }, () => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
   materialIndex: Math.floor(Math.random() * imageUrls.length),
   position: [
@@ -120,6 +120,23 @@ const spheres = Array.from({ length: 30 }, () => ({
   ] as [number, number, number],
 }));
 
+const mobileColumns = [-3.1, 0, 3.1];
+const mobileRows = [-4.5, -2.7, -0.9, 0.9, 2.7, 4.5];
+const mobileSpheres = mobileRows.flatMap((y, rowIndex) =>
+  mobileColumns.map((x, columnIndex) => {
+    const index = rowIndex * mobileColumns.length + columnIndex;
+    return {
+      scale: 0.58,
+      materialIndex: index % imageUrls.length,
+      position: [
+        x,
+        y,
+        -1 + ((index % 4) - 1.5) * 0.9,
+      ] as [number, number, number],
+    };
+  })
+);
+
 type SphereProps = {
   vec?: THREE.Vector3;
   scale: number;
@@ -127,6 +144,7 @@ type SphereProps = {
   logoUrl: string;
   position: [number, number, number];
   isActive: boolean;
+  isCompact: boolean;
 };
 
 function SphereGeo({
@@ -136,6 +154,7 @@ function SphereGeo({
   logoUrl,
   position,
   isActive,
+  isCompact,
 }: SphereProps) {
   const api = useRef<RapierRigidBody | null>(null);
   const logoRef = useRef<THREE.Mesh>(null);
@@ -147,6 +166,11 @@ function SphereGeo({
   });
   const logoTexture = useLoader(THREE.TextureLoader, logoUrl);
   logoTexture.colorSpace = THREE.SRGBColorSpace;
+  logoTexture.anisotropy = 8;
+  logoTexture.magFilter = THREE.LinearFilter;
+  logoTexture.minFilter = THREE.LinearMipmapLinearFilter;
+  logoTexture.generateMipmaps = true;
+  logoTexture.needsUpdate = true;
   const aspect = logoTexture.image.width / logoTexture.image.height;
   const logoSize = scale * 0.72;
   const logoScale: [number, number, number] =
@@ -181,14 +205,26 @@ function SphereGeo({
 
     if (!isActive) return;
     delta = Math.min(0.1, delta);
+    if (isCompact) {
+      api.current?.applyTorqueImpulse(
+        {
+          x: delta * scale * 0.08,
+          y: delta * scale * 0.12,
+          z: delta * scale * 0.06,
+        },
+        true
+      );
+      return;
+    }
+    const motionScale = isCompact ? 0.28 : 1;
     const impulse = vec
       .copy(body.translation())
       .normalize()
       .multiply(
         new THREE.Vector3(
-          -50 * delta * scale,
-          -150 * delta * scale,
-          -50 * delta * scale
+          -50 * delta * scale * motionScale,
+          -150 * delta * scale * motionScale,
+          -50 * delta * scale * motionScale
         )
       );
 
@@ -226,6 +262,7 @@ function SphereGeo({
           alphaTest={0.02}
           depthWrite={false}
           toneMapped={false}
+          side={THREE.DoubleSide}
         />
       </mesh>
     </RigidBody>
@@ -267,40 +304,47 @@ function Pointer({ vec = new THREE.Vector3(), isActive }: PointerProps) {
 
 const TechStack = () => {
   const [isActive, setIsActive] = useState(false);
+  const [isCompact, setIsCompact] = useState(window.innerWidth <= 900);
+  const canvasSectionRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const handleScroll = () => {
-      if (prefersReducedMotion) {
-        setIsActive(false);
-        return;
-      }
-
-      const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const workSection = document.getElementById("work");
-      if (!workSection) {
-        setIsActive(false);
-        return;
-      }
-      const threshold = workSection.getBoundingClientRect().top;
-      setIsActive(scrollY > threshold);
-    };
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    const compactQuery = window.matchMedia("(max-width: 900px)");
+    const handleResize = () => setIsCompact(compactQuery.matches);
+    compactQuery.addEventListener("change", handleResize);
+    handleResize();
+    return () => compactQuery.removeEventListener("change", handleResize);
   }, []);
+
+  useEffect(() => {
+    const section = canvasSectionRef.current;
+    if (!section) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsActive(entry.isIntersecting),
+      { rootMargin: "100px 0px", threshold: 0.12 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  const sphereSet = isCompact ? mobileSpheres : desktopSpheres;
+
   return (
-    <Canvas
+    <div ref={canvasSectionRef} className="tech-canvas-wrap">
+      <Canvas
         frameloop={isActive ? "always" : "demand"}
-        shadows
+        dpr={isCompact ? [1, 1.35] : [1, 1.75]}
+        shadows={!isCompact}
         gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
-        camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
+        camera={{
+          position: [0, 0, 20],
+          fov: isCompact ? 36 : 32.5,
+          near: 1,
+          far: 100,
+        }}
         onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
         className="tech-canvas"
+        fallback={<div className="techstack-fallback">3D rendering unavailable</div>}
       >
         <ambientLight intensity={1} />
         <spotLight
@@ -314,13 +358,14 @@ const TechStack = () => {
         <directionalLight position={[0, 5, -4]} intensity={2} />
         <Physics gravity={[0, 0, 0]}>
           <Pointer isActive={isActive} />
-          {spheres.map((props, i) => (
+          {sphereSet.map((props, i) => (
             <SphereGeo
               key={i}
               {...props}
               material={baseMaterials[props.materialIndex]}
               logoUrl={imageUrls[props.materialIndex]}
               isActive={isActive}
+              isCompact={isCompact}
             />
           ))}
         </Physics>
@@ -332,7 +377,8 @@ const TechStack = () => {
         <EffectComposer enableNormalPass={false}>
           <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
         </EffectComposer>
-    </Canvas>
+      </Canvas>
+    </div>
   );
 };
 
