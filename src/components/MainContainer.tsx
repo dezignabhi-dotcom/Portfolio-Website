@@ -9,6 +9,7 @@ import Photography from "./Photography";
 import VideoEditing from "./VideoEditing";
 import WhatIDo from "./WhatIDo";
 import Work from "./Work";
+import { mediaManifest } from "../data/mediaManifest";
 import "./styles/Portfolio.css";
 
 const TechStack = lazy(() => import("./TechStack"));
@@ -17,6 +18,20 @@ const MainContainer = () => {
   const [isDesktopView, setIsDesktopView] = useState(window.innerWidth > 1024);
   const [shouldLoadTechStack, setShouldLoadTechStack] = useState(false);
   const techStackRef = useRef<HTMLDivElement>(null);
+  const [supportsWebGL, setSupportsWebGL] = useState(true);
+
+  useEffect(() => {
+    try {
+      const canvas = document.createElement("canvas");
+      setSupportsWebGL(
+        Boolean(
+          canvas.getContext("webgl") || canvas.getContext("experimental-webgl")
+        )
+      );
+    } catch {
+      setSupportsWebGL(false);
+    }
+  }, []);
 
   useEffect(() => {
     const handleResize = () => setIsDesktopView(window.innerWidth > 1024);
@@ -26,7 +41,7 @@ const MainContainer = () => {
 
   useEffect(() => {
     const section = techStackRef.current;
-    if (!isDesktopView || shouldLoadTechStack || !section) return;
+    if (!isDesktopView || !supportsWebGL || shouldLoadTechStack || !section) return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -40,7 +55,7 @@ const MainContainer = () => {
     observer.observe(section);
 
     return () => observer.disconnect();
-  }, [isDesktopView, shouldLoadTechStack]);
+  }, [isDesktopView, shouldLoadTechStack, supportsWebGL]);
 
   return (
     <div className="portfolio">
@@ -54,16 +69,29 @@ const MainContainer = () => {
         <VideoEditing />
         <Career />
         <Work />
-        {isDesktopView && (
-          <div className="techstack" ref={techStackRef}>
-            <h2>My Techstack</h2>
-            {shouldLoadTechStack && (
-              <Suspense fallback={null}>
-                <TechStack />
-              </Suspense>
-            )}
-          </div>
-        )}
+        <div className="techstack" ref={techStackRef}>
+          <h2>My Techstack</h2>
+          {isDesktopView && supportsWebGL && shouldLoadTechStack ? (
+            <Suspense
+              fallback={<div className="techstack-fallback">Loading tech stack...</div>}
+            >
+              <TechStack />
+            </Suspense>
+          ) : (
+            <div className="techstack-fallback" role="list" aria-label="Technology stack">
+              {mediaManifest.logos.map((logo) => (
+                <img
+                  key={logo}
+                  src={logo}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  role="listitem"
+                />
+              ))}
+            </div>
+          )}
+        </div>
         <Contact />
       </div>
     </div>

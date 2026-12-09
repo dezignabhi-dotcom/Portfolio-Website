@@ -6,7 +6,18 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const publicRoot = path.join(root, "public");
 const webRoot = path.join(publicRoot, "web-media");
-const imageExtensions = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"]);
+const imageExtensions = new Set([
+  ".jpg",
+  ".jpeg",
+  ".png",
+  ".webp",
+  ".gif",
+  ".svg",
+  ".avif",
+  ".bmp",
+  ".tif",
+  ".tiff",
+]);
 const videoExtensions = new Set([".mp4", ".webm", ".m4v", ".ogv"]);
 
 function listFiles(directory, extensions) {
@@ -117,6 +128,18 @@ function listGroups(directory, extensions, excludedNames = new Set()) {
     .filter((group) => group.images.length > 0);
 }
 
+function dedupeGroups(groups) {
+  const seen = new Set();
+  return groups.map((group) => ({
+    ...group,
+    images: group.images.filter((image) => {
+      if (seen.has(image)) return false;
+      seen.add(image);
+      return true;
+    }),
+  })).filter((group) => group.images.length > 0);
+}
+
 const mediaRoot = webRoot;
 const graphicsRoot = path.join(mediaRoot, "images", "creatives_and_graphic");
 const photographyRoot = path.join(mediaRoot, "images", "photography");
@@ -139,6 +162,21 @@ const videoDirectories = [
   ]),
 ];
 const resumeFiles = listFiles(path.join(webRoot, "documents"), new Set([".pdf"]));
+const illustratorArtwork = listFiles(
+  path.join(graphicsRoot, "illustrator"),
+  imageExtensions
+);
+
+const projectGroups = dedupeGroups(
+  listGroups(graphicsProjectsRoot, imageExtensions, new Set(["public"]))
+);
+
+const basicPhotography = dedupeGroups(
+  listGroups(path.join(photographyRoot, "basic"), imageExtensions)
+);
+const creativePhotography = dedupeGroups(
+  listGroups(path.join(photographyRoot, "Creativity"), imageExtensions)
+);
 
 const manifest = {
   logos: listFiles(path.join(mediaRoot, "images", "LOGOS"), imageExtensions),
@@ -146,15 +184,15 @@ const manifest = {
     branding: listFiles(path.join(graphicsRoot, "branding"), imageExtensions),
     moviePosters: listFiles(path.join(graphicsRoot, "movie-poster"), imageExtensions),
     thumbnails: listFiles(path.join(graphicsRoot, "youtube-thumbnail"), imageExtensions),
-    illustration: [],
+    illustration: illustratorArtwork,
     socialMedia: listFiles(path.join(graphicsRoot, "social-media"), imageExtensions),
-    posters: [],
-    illustratorArtwork: listFiles(path.join(graphicsRoot, "illustrator"), imageExtensions),
-    projects: listGroups(graphicsProjectsRoot, imageExtensions, new Set(["public"])),
+    posters: listFiles(path.join(graphicsRoot, "poster"), imageExtensions),
+    illustratorArtwork,
+    projects: projectGroups,
   },
   photography: {
-    basic: listGroups(path.join(photographyRoot, "basic"), imageExtensions),
-    creative: listGroups(path.join(photographyRoot, "Creativity"), imageExtensions),
+    basic: basicPhotography,
+    creative: creativePhotography,
   },
   videos: {
     ...Object.fromEntries(

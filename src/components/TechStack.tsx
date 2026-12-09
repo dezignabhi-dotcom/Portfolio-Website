@@ -279,9 +279,12 @@ const TechStack = () => {
       }
 
       const scrollY = window.scrollY || document.documentElement.scrollTop;
-      const threshold = document
-        .getElementById("work")!
-        .getBoundingClientRect().top;
+      const workSection = document.getElementById("work");
+      if (!workSection) {
+        setIsActive(false);
+        return;
+      }
+      const threshold = workSection.getBoundingClientRect().top;
       setIsActive(scrollY > threshold);
     };
     window.addEventListener("scroll", handleScroll);

@@ -19,7 +19,9 @@ export const mediaManifest = {
     "thumbnails": [
       "/images/creatives_and_graphic/youtube-thumbnail/IMG_0499.JPG.webp"
     ],
-    "illustration": [],
+    "illustration": [
+      "/images/creatives_and_graphic/illustrator/IMG_0493.JPG.webp"
+    ],
     "socialMedia": [],
     "posters": [],
     "illustratorArtwork": [
@@ -311,8 +313,8 @@ export const mediaManifest = {
       {
         "src": "/videos/intro/INTRO%2001.mp4",
         "poster": "/videos/posters/INTRO%2001.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       }
     ],
     "meme": [],
@@ -320,68 +322,74 @@ export const mediaManifest = {
       {
         "src": "/videos/music-merging/prt-2886-A-458-MTV%205%20SETUP-MTV-.mp4",
         "poster": "/videos/posters/prt-2886-A-458-MTV%205%20SETUP-MTV-.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/music-merging/prt-2890-A-459-MTV%205%20SETUP-MTV-.mp4",
+        "poster": "/videos/posters/prt-2890-A-459-MTV%205%20SETUP-MTV-.webp",
+        "width": null,
+        "height": null
       }
     ],
     "setups-performance": [
       {
         "src": "/videos/setups-performance/FINAL%20PERFORMANCE%20WITH%20BGM%20(1).mp4",
         "poster": "/videos/posters/FINAL%20PERFORMANCE%20WITH%20BGM%20(1).webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/setups-performance/final%20performance%20with%20bgm.mp4",
         "poster": "/videos/posters/final%20performance%20with%20bgm.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/setups-performance/FINAL%20VIEW%20WITH%20BGM%20(1).mp4",
         "poster": "/videos/posters/FINAL%20VIEW%20WITH%20BGM%20(1).webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       }
     ],
     "vfas": [
       {
         "src": "/videos/vfas/CORE_ONE_VOICE_OVER_EDITED_BY_ABHISHEK_SIR.mp4",
         "poster": "/videos/posters/CORE_ONE_VOICE_OVER_EDITED_BY_ABHISHEK_SIR.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/vfas/Gen%20X%20bowl%20voice%20over%20Abhishek%20sir.mp4",
         "poster": "/videos/posters/Gen%20X%20bowl%20voice%20over%20Abhishek%20sir.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/vfas/Hookah%20Water%20Pressure%20&%20Splashing%20Explained%20VFAS%20-3.mp4",
         "poster": "/videos/posters/Hookah%20Water%20Pressure%20&%20Splashing%20Explained%20VFAS%20-3.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/vfas/ISTANBUL%20KI%20SHAAM-HUKSHA.mp4",
         "poster": "/videos/posters/ISTANBUL%20KI%20SHAAM-HUKSHA.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       },
       {
         "src": "/videos/vfas/Kab%201kg%20coal,%201kg%20coal%20nahi%E2%80%A6%20commitment%20lagne%20lagta%20hai_%E2%80%9D%20%F0%9F%98%84.mp4",
         "poster": "/videos/posters/Kab%201kg%20coal,%201kg%20coal%20nahi%E2%80%A6%20commitment%20lagne%20lagta%20hai_%E2%80%9D%20%F0%9F%98%84.webp",
-        "width": 720,
-        "height": 1280
+        "width": null,
+        "height": null
       }
     ],
     "motion-graphics": [
       {
         "src": "/videos/motion-graphics/loading%20bar_1080p60.mp4",
         "poster": "/videos/posters/loading%20bar_1080p60.webp",
-        "width": 1280,
-        "height": 720
+        "width": null,
+        "height": null
       }
     ],
     "full-videos": [],
@@ -401,14 +409,14 @@ export const mediaManifest = {
         "preload": "metadata"
       },
       {
-        "src": "/videos/Reel/HUKSHA%20FLAVOUR%20SET%20IN%20BOWL.mp4",
+        "src": "/videos/Reel/HUKSHA%20FLAVOUR.mp4",
         "poster": null,
         "width": null,
         "height": null,
         "preload": "metadata"
       },
       {
-        "src": "/videos/Reel/HUKSHA%20FLAVOUR.mp4",
+        "src": "/videos/Reel/HUKSHA%20FLAVOUR%20SET%20IN%20BOWL.mp4",
         "poster": null,
         "width": null,
         "height": null,
