@@ -10,7 +10,7 @@ export const mediaManifest = {
   ],
   "graphics": {
     "branding": [
-      "/images/creatives_and_graphic/branding/Framed%20Stabler%20Streetwear%20Brand%20Poster.webp"
+      "/images/creatives_and_graphic/branding/MNTN%20-%20Landing%20Page%20(Community).webp"
     ],
     "moviePosters": [
       "/images/creatives_and_graphic/movie-poster/IMG_0494.JPG.webp",
@@ -18,9 +18,6 @@ export const mediaManifest = {
     ],
     "thumbnails": [
       "/images/creatives_and_graphic/youtube-thumbnail/IMG_0499.JPG.webp"
-    ],
-    "illustration": [
-      "/images/creatives_and_graphic/illustrator/IMG_0493.JPG.webp"
     ],
     "socialMedia": [],
     "posters": [],
@@ -348,6 +345,36 @@ export const mediaManifest = {
       {
         "src": "/videos/setups-performance/FINAL%20VIEW%20WITH%20BGM%20(1).mp4",
         "poster": "/videos/posters/FINAL%20VIEW%20WITH%20BGM%20(1).webp",
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/setups-performance/prt-158-R-38-30-05-2026-full_setup_of_R-38-30-05-2026_spiwood.mp4",
+        "poster": "/videos/posters/prt-158-R-38-30-05-2026-full_setup_of_R-38-30-05-2026_spiwood.webp",
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/setups-performance/prt-178-R-45-02-06-2026-full_setup_of_R-45-02-06-2026_zafira_gold.mp4",
+        "poster": "/videos/posters/prt-178-R-45-02-06-2026-full_setup_of_R-45-02-06-2026_zafira_gold.webp",
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/setups-performance/prt-320-R-136-16-06-2026-full_setup_R-136-16-06-2026.mp4",
+        "poster": "/videos/posters/prt-320-R-136-16-06-2026-full_setup_R-136-16-06-2026.webp",
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/setups-performance/prt-341-R-137-17-06-2026-full_setup_R-137-17-06-2026.mp4",
+        "poster": "/videos/posters/prt-341-R-137-17-06-2026-full_setup_R-137-17-06-2026.webp",
+        "width": null,
+        "height": null
+      },
+      {
+        "src": "/videos/setups-performance/SETUP%20FINAL%20VIEW%20WITH%20BGM.mp4",
+        "poster": "/videos/posters/SETUP%20FINAL%20VIEW%20WITH%20BGM.webp",
         "width": null,
         "height": null
       }

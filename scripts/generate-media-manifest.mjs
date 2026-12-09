@@ -184,7 +184,6 @@ const manifest = {
     branding: listFiles(path.join(graphicsRoot, "branding"), imageExtensions),
     moviePosters: listFiles(path.join(graphicsRoot, "movie-poster"), imageExtensions),
     thumbnails: listFiles(path.join(graphicsRoot, "youtube-thumbnail"), imageExtensions),
-    illustration: illustratorArtwork,
     socialMedia: listFiles(path.join(graphicsRoot, "social-media"), imageExtensions),
     posters: listFiles(path.join(graphicsRoot, "poster"), imageExtensions),
     illustratorArtwork,

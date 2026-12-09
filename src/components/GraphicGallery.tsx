@@ -27,9 +27,6 @@ const GraphicGallery = () => {
   const [activeCategory, setActiveCategory] =
     useState<GraphicCategory>("all");
 
-  const allProjectImages = mediaManifest.graphics.projects.flatMap(
-    (project) => project.images
-  );
   const categoryItems =
     activeCategory === "all"
       ? [
@@ -39,7 +36,6 @@ const GraphicGallery = () => {
           ...mediaManifest.graphics.socialMedia,
           ...mediaManifest.graphics.posters,
           ...mediaManifest.graphics.illustratorArtwork,
-          ...allProjectImages,
         ]
       : activeCategory === "moviePoster"
         ? mediaManifest.graphics.moviePosters

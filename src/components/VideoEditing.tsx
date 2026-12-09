@@ -46,6 +46,31 @@ const videoDetails: Record<string, { title: string; description: string }> = {
     description:
       "A hand arranges several product pieces on a tabletop, bringing the setup together in a clear final view.",
   },
+  "prt-158-R-38-30-05-2026-full_setup_of_R-38-30-05-2026_spiwood.mp4": {
+    title: "R-38 Spiwood — Complete Setup",
+    description:
+      "A full R-38 setup sequence presents the complete arrangement, finish and supporting details.",
+  },
+  "prt-178-R-45-02-06-2026-full_setup_of_R-45-02-06-2026_zafira_gold.mp4": {
+    title: "R-45 Zafira Gold — Complete Setup",
+    description:
+      "A detailed setup edit highlights the Zafira Gold configuration and its finished product presentation.",
+  },
+  "prt-320-R-136-16-06-2026-full_setup_R-136-16-06-2026.mp4": {
+    title: "R-136 — Full Setup",
+    description:
+      "A complete R-136 product setup is shown through close details and a paced overview.",
+  },
+  "prt-341-R-137-17-06-2026-full_setup_R-137-17-06-2026.mp4": {
+    title: "R-137 — Full Setup",
+    description:
+      "A full R-137 setup sequence focuses on assembly, presentation and the final visual arrangement.",
+  },
+  "SETUP FINAL VIEW WITH BGM.mp4": {
+    title: "Final Setup — Music Edit",
+    description:
+      "The final product arrangement is presented in a polished music-led setup edit.",
+  },
   "CORE_ONE_VOICE_OVER_EDITED_BY_ABHISHEK_SIR.mp4": {
     title: "Core One — Voice-over Product Demo",
     description:
