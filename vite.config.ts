@@ -13,6 +13,13 @@ import react from "@vitejs/plugin-react";
 
 const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const reelAssetsDirectory = path.join(projectRoot, "public", "videos", "Reel");
+const compatibleReelAssetsDirectory = path.join(
+  projectRoot,
+  "public",
+  "web-media",
+  "videos",
+  "Reel"
+);
 const reelVideoExtensions = new Set([".mp4"]);
 
 function getReelVideoFiles(): string[] {
@@ -35,6 +42,13 @@ function getReelVideoFiles(): string[] {
   }
 
   return files;
+}
+
+function getReelAssetPath(filename: string): string {
+  const compatiblePath = path.join(compatibleReelAssetsDirectory, filename);
+  return existsSync(compatiblePath)
+    ? compatiblePath
+    : path.join(reelAssetsDirectory, filename);
 }
 
 function localReelAssets(): Plugin {
@@ -78,7 +92,7 @@ function localReelAssets(): Plugin {
           return next();
         }
 
-        const filePath = path.join(reelAssetsDirectory, filename);
+        const filePath = getReelAssetPath(filename);
         const fileSize = statSync(filePath).size;
         const rangeHeader = request.headers.range;
         let start = 0;
@@ -144,7 +158,7 @@ function localReelAssets(): Plugin {
       mkdirSync(buildOutputDirectory, { recursive: true });
       for (const filename of getReelVideoFiles()) {
         copyFileSync(
-          path.join(reelAssetsDirectory, filename),
+          getReelAssetPath(filename),
           path.join(buildOutputDirectory, filename)
         );
       }
