@@ -19,7 +19,11 @@ export const mediaManifest = {
     "thumbnails": [
       "/images/creatives_and_graphic/youtube-thumbnail/IMG_0499.JPG.webp"
     ],
-    "socialMedia": [],
+    "socialMedia": [
+      "/images/creatives_and_graphic/social-media/IMG_0496.JPG.jpeg",
+      "/images/creatives_and_graphic/social-media/IMG_0497.JPG.jpeg",
+      "/images/creatives_and_graphic/social-media/IMG_0498.JPG.jpeg"
+    ],
     "posters": [],
     "illustratorArtwork": [
       "/images/creatives_and_graphic/illustrator/IMG_0493.JPG.webp"
