@@ -1437,8 +1437,8 @@
     margin-top: var(--gridGap);
   }
 
-  .graphic-tile:last-child:nth-child(3n + 1),
-  .graphic-tile:last-child:nth-child(2n + 1) {
+  .graphic-tile:last-child:nth-child(3n + 1):not(:first-child),
+  .graphic-tile:last-child:nth-child(2n + 1):not(:first-child) {
     grid-column: auto;
   }
 
